@@ -8,7 +8,7 @@ def home(request):
     featured = Plant.objects.filter(category=Plant.Category.VEGETABLE)
     if not featured.exists():
         featured = Plant.objects.all()
-    return render(request, 'main/home.html', {'plants': featured[:3], 'plant_count': Plant.objects.count()})
+    return render(request, 'main/home.html', {'plants': featured.prefetch_related('countries')[:3], 'plant_count': Plant.objects.count()})
 
 def contact(request):
     form = ContactForm(request.POST or None)

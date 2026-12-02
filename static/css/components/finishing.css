@@ -1,4 +1,15 @@
 /* Subtle finishing details; retain the reference layout and proportions. */
+.country-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.country-browser { margin-bottom: 20px; }
+.card-countries { margin-top: 10px; gap: 6px; }
+.card-countries .country-link { font-size: 11px; padding: 4px 7px; }
+.card-countries .country-link img { width: 22px; height: 16px; }
+.country-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #e1e5dc; border-radius: 4px; }
+.country-link:hover { background: #eef3e5; }
+.country-link img { width: 28px; height: 21px; object-fit: contain; }
+.collection-heading .country-flag { width: 64px; height: 48px; object-fit: contain; }
+.collection-page .filters .search-input { min-width: 140px; }
+select[multiple] { min-height: 130px; background-image: none; }
 .reference-ticker {
     margin-top: 28px;
     padding-block: 13px;

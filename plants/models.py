@@ -3,6 +3,21 @@ from django.urls import reverse
 from django.conf import settings
 from urllib.parse import urlparse
 
+class Country(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    flag = models.ImageField(upload_to='countries/')
+
+    class Meta:
+        ordering = ['name']
+        verbose_name_plural = 'countries'
+
+    def get_absolute_url(self):
+        return reverse('country_plants', args=[self.pk])
+
+    def __str__(self):
+        return self.name
+
+
 class Plant(models.Model):
     class Category(models.TextChoices):
         INDOOR = 'indoor', 'Indoor plants'
@@ -18,6 +33,7 @@ class Plant(models.Model):
     image = models.ImageField(upload_to='plants/', blank=True)
     image_url = models.URLField(blank=True, max_length=1000)
     category = models.CharField(max_length=20, choices=Category.choices)
+    countries = models.ManyToManyField(Country, related_name='plants', blank=True)
     is_edible = models.BooleanField(default=False)
     light = models.CharField(max_length=100, default='Bright, indirect light')
     water = models.CharField(max_length=100, default='When the topsoil feels dry')

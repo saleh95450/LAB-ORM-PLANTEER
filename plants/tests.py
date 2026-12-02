@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
-from .models import Plant, Comment
+from .models import Plant, Comment, Country
 from main.models import Contact
 
 class PlantFlowTests(TestCase):
@@ -61,3 +61,51 @@ class PlantFlowTests(TestCase):
 
     def test_missing_plant(self):
         self.assertEqual(self.client.get('/plants/99999/detail/').status_code, 404)
+
+    def test_native_country_filter_and_combined_filters(self):
+        saudi = Country.objects.create(name='Saudi Arabia', flag='countries/sa.svg')
+        iraq = Country.objects.create(name='Iraq', flag='countries/iq.svg')
+        self.plant.countries.add(saudi, iraq)
+        self.related.countries.add(iraq)
+        response = self.client.get(reverse('plant_list'), {'country': saudi.pk, 'q': 'basil', 'category': 'herb', 'is_edible': 'true'})
+        self.assertQuerySetEqual(response.context['plants'], [self.plant])
+        self.assertContains(response, f'value="{saudi.pk}" selected')
+        self.assertContains(response, '/media/countries/sa.svg')
+        self.assertContains(response, f'href="{saudi.get_absolute_url()}"')
+        response = self.client.get(reverse('plant_list'), {'country': iraq.pk})
+        self.assertEqual(response.context['plants'].count(), 2)
+        for value in ['invalid', '99999999999999999999999999999999', '-1', '999999']:
+            response = self.client.get(reverse('plant_list'), {'country': value})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context['plants'].count(), 0)
+
+    def test_country_page_and_detail_links(self):
+        country = Country.objects.create(name='Saudi Arabia', flag='countries/sa.svg')
+        response = self.client.get(country.get_absolute_url())
+        self.assertContains(response, 'No plants added for this country yet.')
+        self.plant.countries.add(country)
+        response = self.client.get(self.plant.get_absolute_url())
+        self.assertContains(response, f'href="{country.get_absolute_url()}"')
+        self.assertContains(response, '/media/countries/sa.svg')
+        response = self.client.get(country.get_absolute_url())
+        self.assertQuerySetEqual(response.context['plants'], [self.plant])
+        self.assertTemplateUsed(response, 'partials/card.html')
+        self.assertContains(response, 'card-countries')
+        self.assertContains(response, '/media/countries/sa.svg')
+        self.assertEqual(self.client.get(reverse('country_plants', args=[99999])).status_code, 404)
+
+    def test_plant_form_saves_and_updates_multiple_countries(self):
+        saudi = Country.objects.create(name='Saudi Arabia', flag='countries/sa.svg')
+        iraq = Country.objects.create(name='Iraq', flag='countries/iq.svg')
+        data = {'name': 'Test plant', 'about': 'Description', 'used_for': 'Garden', 'category': 'herb', 'light': 'Sun', 'water': 'Regularly', 'countries': [saudi.pk, iraq.pk]}
+        response = self.client.post(reverse('plant_new'), data)
+        plant = Plant.objects.get(name='Test plant')
+        self.assertRedirects(response, plant.get_absolute_url())
+        self.assertCountEqual(plant.countries.all(), [saudi, iraq])
+        data['countries'] = [iraq.pk]
+        self.client.post(reverse('plant_update', args=[plant.pk]), data)
+        self.assertQuerySetEqual(plant.countries.all(), [iraq])
+        data['countries'] = []
+        self.client.post(reverse('plant_update', args=[plant.pk]), data)
+        self.assertFalse(plant.countries.exists())
+        self.assertEqual(Country.objects.count(), 2)

@@ -18,6 +18,14 @@
             </div>
             <span class="collection-flower">✳</span>
         </div>
+        <div class="country-links country-browser" aria-label="Browse plants by native country">
+            {% for entry in countries %}
+                <a class="country-link" href="{{ entry.get_absolute_url }}">
+                    {% if entry.flag %}<img src="{{ entry.flag.url }}" alt="Flag of {{ entry.name }}">{% endif %}
+                    {{ entry.name }}
+                </a>
+            {% endfor %}
+        </div>
         <form class="filters" method="get">
             <div class="search-input">
                     <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -37,11 +45,17 @@
                 <option value="true" {% if edible == 'true' %}selected{% endif %}>Edible plants</option>
                 <option value="false" {% if edible == 'false' %}selected{% endif %}>Ornamental plants</option>
             </select>
+            <select name="country" aria-label="Filter by native country">
+                <option value="">All countries</option>
+                {% for entry in countries %}
+                    <option value="{{ entry.pk }}" {% if country == entry.pk|stringformat:'s' %}selected{% endif %}>{{ entry.name }}</option>
+                {% endfor %}
+            </select>
             <button class="button" type="submit">Find plants</button>
         </form>
         <div class="results-label">
             <span>{{ plants|length }} plant{{ plants|length|pluralize }}{% if q %} matching “{{ q }}”{% endif %}</span>
-            {% if q or category or edible %}
+            {% if q or category or edible or country %}
                 <a href="{% url 'plant_list' %}">
                     Clear filters ×
                 </a>

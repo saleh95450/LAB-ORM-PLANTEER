@@ -43,6 +43,17 @@
                 <div class="prose">
                     {{ plant.used_for|linebreaks }}
                 </div>
+                <h3>Native to</h3>
+                <div class="country-links">
+                    {% for country in plant.countries.all %}
+                        <a class="country-link" href="{{ country.get_absolute_url }}">
+                            {% if country.flag %}<img src="{{ country.flag.url }}" alt="Flag of {{ country.name }}">{% endif %}
+                            {{ country.name }}
+                        </a>
+                    {% empty %}
+                        <p>Native countries have not been added yet.</p>
+                    {% endfor %}
+                </div>
                 <div class="detail-actions">
                     <a class="button" href="{% url 'plant_update' plant.pk %}">
                         Edit this plant

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Plants native to {{ country.name }} — Planteer{% endblock %}
+{% block content %}
+<section class="wrap page-section collection-page">
+    <a class="breadcrumb" href="{% url 'plant_list' %}">All Plants</a>
+    <div class="collection-heading">
+        <div>
+            <h1>Plants native to {{ country.name }}</h1>
+            <p>{{ plants|length }} plant{{ plants|length|pluralize }} in the collection.</p>
+        </div>
+        {% if country.flag %}<img class="country-flag" src="{{ country.flag.url }}" alt="Flag of {{ country.name }}">{% endif %}
+    </div>
+    <div class="plant-grid collection-grid">
+        {% for plant in plants %}
+            {% include 'partials/card.html' %}
+        {% empty %}
+            <div class="empty-state">
+                <h2>No plants added for this country yet.</h2>
+                <p>Add a plant and choose {{ country.name }} as a native country.</p>
+                <a class="button" href="{% url 'plant_new' %}">Add Plant</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

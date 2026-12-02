@@ -2,6 +2,44 @@
 
 ## Run Planteer
 
+### Native countries lab
+
+`Country` has a unique `name` and a `flag` ImageField. `Plant.countries` is a
+ManyToManyField with the reverse relation `country.plants`.
+Run `manage.py migrate`, then `manage.py seed_countries` to add Saudi Arabia,
+Iraq, and Kuwait with local SVG flags from [flag-icons](https://flagicons.lipis.dev/)
+(version 7.3.2, [MIT license](https://github.com/lipis/flag-icons/blob/main/LICENSE)).
+The seed command requires internet access on its first run and preserves existing flags.
+Add more countries and upload their flags through `/admin/`.
+
+Choose one or more native countries when adding or editing a plant. `seed_countries`
+also assigns representative origins to the 12 starter plants when their country
+selection is empty; it preserves existing selections. Run it after `seed_plants`.
+Country names and flags appear on every shared plant card. The all-plants
+and search pages accept `?country=<country_id>` together with the other filters.
+Click a country on a plant detail page to visit `/plants/countries/<country_id>/`.
+Home, collection, related plants, and country pages all use
+`{% include 'partials/card.html' %}` for the same plant card.
+
+Origin data is representative, not a complete native-range checklist. Sources:
+[Samar tree, Saudi native species and photograph (NCVC)](https://ncvc.gov.sa/en/digitalKnowledge/PlantDiversity/Pages/Vachellia-tortilis.aspx),
+[Monstera](https://www.nparks.gov.sg/florafaunaweb/flora/1/4/1453),
+[pothos](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:87014-1),
+[aloe](https://www.kew.org/plants/aloe-vera),
+[basil](https://powo.science.kew.org/taxon/452874-1),
+[snake plant](https://www.kew.org/plants/snake-plant),
+[Echeveria](https://plants.ces.ncsu.edu/plants/echeveria-elegans/),
+[rosemary](https://powo.science.kew.org/taxon/457138-1),
+[Phalaenopsis](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30326-1),
+[tomato](https://www.kew.org/plants/tomato),
+[carrot](https://www.kew.org/plants/carrot),
+[broccoli](https://www.bresov.eu/about/broccoli-and-cauliflower), and
+[pepper](https://gd.eppo.int/taxon/CPSAN).
+French Polynesia is recorded as the territory containing Mo'orea.
+The orchid record identifies only a genus, so its countries represent the genus
+range. Broccoli's Italy association describes its cultivated origin, rather than
+a wild native population; its precise early domestication location is uncertain.
+
 A complete Django application with a responsive botanical design, SQLite persistence, plant CRUD, combined search/category/edibility filters, related plants, comments, and a public contact-message board. The implementation uses two apps: `main` and `plants`, and shared Django template inheritance.
 
 On Windows, run `./start.ps1`, then visit **http://127.0.0.1:8000/**. The script uses the existing virtual environment or creates one with an installed Python 3.11+.

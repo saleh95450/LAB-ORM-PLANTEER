@@ -6,5 +6,15 @@
         <a href="{{ plant.get_absolute_url }}"><h3>{{ plant.name }}</h3></a>
         <p>{{ plant.about|truncatewords:8 }}</p>
         <p class="card-category">{{ plant.get_category_display }}</p>
+        <div class="country-links card-countries" aria-label="Plant origin">
+            {% for country in plant.countries.all %}
+                <a class="country-link" href="{{ country.get_absolute_url }}">
+                    {% if country.flag %}<img src="{{ country.flag.url }}" alt="Flag of {{ country.name }}" loading="lazy">{% endif %}
+                    {{ country.name }}
+                </a>
+            {% empty %}
+                <p>Origin not added yet.</p>
+            {% endfor %}
+        </div>
     </div>
 </article>

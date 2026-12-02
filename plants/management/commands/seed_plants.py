@@ -21,6 +21,15 @@ class Command(BaseCommand):
             ('Broccoli', 'Brassica oleracea var. italica', 7676083, 'A cool-season vegetable grown for its compact green flower heads. Harvest the central head while the buds are still tightly closed.', 'Steaming, stir-fries, soups, and roasting. The florets and tender stems are edible.', 'Full sun, around 6 hours', 'Water regularly to keep soil evenly moist'),
             ('Bell pepper', 'Capsicum annuum', 594137, 'A warm-season vegetable with crisp, mild fruits. Grow in a sunny, sheltered spot and support branches as the peppers develop.', 'Fresh salads, stuffed peppers, grilling, and stir-fries. Remove the stem and wash before preparing.', 'Full sun, 6–8 hours', 'Water regularly and avoid letting the soil dry out fully'),
         ]
+        # Saudi native species; source and photograph: NCVC (see README).
+        plants.append((
+            'Samar tree (السمر)', 'Vachellia tortilis subsp. tortilis',
+            'flowering', False,
+            'https://ncvc.gov.sa/ar/MediaCenter/News/PublishingImages/Vachellia.png',
+            'A thorny, drought-tolerant tree native to Saudi Arabia and other parts of the Arabian Peninsula. It grows in rocky slopes, sandy plains, and wadis, with small cream-white flowers and twisted seed pods.',
+            'Shade, native landscaping, and flowers that support honey production. Allow space around its thorny branches.',
+            'Full sun', 'Moderate irrigation; avoid waterlogged soil',
+        ))
         for name, scientific, photo_id, about, used, light, water in vegetables:
             url = f'https://images.pexels.com/photos/{photo_id}/pexels-photo-{photo_id}.jpeg?auto=compress&cs=tinysrgb&w=1400'
             plants.append((name, scientific, 'vegetable', True, url, about, used, light, water))

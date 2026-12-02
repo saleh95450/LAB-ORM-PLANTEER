@@ -1,24 +1,37 @@
 from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from .models import Plant
+from .models import Plant, Country
 from .forms import PlantForm, CommentForm
 
 def listing(request):
-    plants = Plant.objects.all()
+    plants = Plant.objects.prefetch_related('countries')
     q = request.GET.get('q', '').strip()
     category = request.GET.get('category', '')
     edible = request.GET.get('is_edible', '')
+    country = request.GET.get('country', '')
     if q:
         plants = plants.filter(Q(name__icontains=q) | Q(scientific_name__icontains=q) | Q(about__icontains=q))
     if category:
         plants = plants.filter(category=category)
     if edible in ('true', 'false'):
         plants = plants.filter(is_edible=edible == 'true')
-    return render(request, 'plants/list.html', {'plants': plants, 'categories': Plant.Category.choices, 'q': q, 'category': category, 'edible': edible, 'is_search': request.resolver_match.url_name == 'plant_search'})
+    if country:
+        try:
+            country_id = int(country)
+        except (ValueError, OverflowError):
+            plants = plants.none()
+        else:
+            plants = plants.filter(countries__pk=country_id) if 0 < country_id <= 9223372036854775807 else plants.none()
+    return render(request, 'plants/list.html', {'plants': plants, 'categories': Plant.Category.choices, 'countries': Country.objects.all(), 'country': country, 'q': q, 'category': category, 'edible': edible, 'is_search': request.resolver_match.url_name == 'plant_search'})
+
+
+def country_plants(request, country_id):
+    country = get_object_or_404(Country, pk=country_id)
+    return render(request, 'plants/country.html', {'country': country, 'plants': country.plants.prefetch_related('countries')})
 
 def detail(request, plant_id):
-    plant = get_object_or_404(Plant, pk=plant_id)
+    plant = get_object_or_404(Plant.objects.prefetch_related('countries'), pk=plant_id)
     form = CommentForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         comment = form.save(commit=False)
@@ -26,7 +39,7 @@ def detail(request, plant_id):
         comment.save()
         messages.success(request, 'Your growing wisdom has been added.')
         return redirect(plant.get_absolute_url() + '#conversation')
-    related = Plant.objects.filter(category=plant.category).exclude(pk=plant.pk)[:3]
+    related = Plant.objects.filter(category=plant.category).exclude(pk=plant.pk).prefetch_related('countries')[:3]
     return render(request, 'plants/detail.html', {'plant': plant, 'form': form, 'related': related})
 
 def edit(request, plant_id=None):
